@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plazoleta de comidas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#13302b;--mut:#5d6f6a;--bg:#f4f6f0;--card:#fff;--line:#dce3d9;--acc:#f0b429;--g:#0f6b5c;--bad:#b3261e;--ok:#1b7a3d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ink:#e8efe9;--mut:#9db1ab;--bg:#0e1a18;--card:#1626;--card:#162825;--line:#294039;--g:#4cc2ab;--bad:#ff8f86;--ok:#7fd99a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 .5rem;line-height:1.15}h2{font-size:1.5rem}h3{font-size:1.1rem}
+header{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:.8rem 1.25rem;background:var(--ink);color:#f4f6f0}
+header h1{font-size:1.4rem;margin:0;flex:1;font-weight:800}header h1 span{color:var(--acc)}
+header .b{background:transparent;color:inherit;border:1px solid #ffffff55}
+.dots{display:flex;gap:.5rem;font-size:.8rem}.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#888;margin-right:.25rem}.dot.on{background:#4ade80}.dot.off{background:#f87171}
+nav{display:flex;gap:.25rem;padding:.5rem 1.25rem 0;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:.6rem .9rem;font:600 1rem Figtree,sans-serif;color:var(--mut);cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:1.25rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.f{display:grid;gap:.6rem}label{display:grid;gap:.2rem;font-size:.85rem;color:var(--mut)}
+input,select{font:inherit;padding:.5rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.b{font:600 .95rem Figtree,sans-serif;padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.b.p,form>.b:last-child{background:var(--acc);border-color:var(--acc);color:#13302b}.b:disabled{opacity:.4;cursor:default}.b.d{color:var(--bad)}
+.rc{cursor:pointer;text-align:center;font:600 1rem Figtree;color:var(--ink);display:grid;gap:.5rem;justify-items:center}
+.rc img,.pl img{width:100%;height:120px;object-fit:cover;border-radius:6px;background:var(--line)}
+.pl{display:grid;gap:.4rem}.pl p{margin:0;color:var(--mut);font-size:.9rem}
+.mut{color:var(--mut)}.err{color:var(--bad)}.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.tag{padding:.1rem .55rem;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--line)}
+.PENDIENTE{background:#fde9b0;color:#5a4300}.EN_PREPARACION{background:#cfe6ff;color:#0b3d6b}.LISTO{background:#c9f0d4;color:#0e5128}.ENTREGADO{background:#d9d9ef;color:#2b2b5a}.CANCELADO{background:#f8d0cc;color:#7a1a14}
+.pg{display:flex;gap:1rem;align-items:center;justify-content:center;margin-top:1rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
+.stack{display:grid;gap:.75rem}.tl{margin:.5rem 0 0;padding-left:1rem;border-left:3px solid var(--acc);font-size:.9rem}.tl div{margin-bottom:.35rem}
+.login{max-width:420px;margin:2rem auto}
+#toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);padding:.7rem 1.1rem;border-radius:8px;background:var(--ink);color:#fff;display:none;max-width:90vw;z-index:9}#toast.bad{background:var(--bad)}
+details{max-width:1100px;margin:0 auto 2rem;padding:0 1.25rem}summary{cursor:pointer;color:var(--mut)}
+.lg{font:.8rem ui-monospace,monospace;max-height:180px;overflow:auto}.lg div{padding:.1rem 0}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(440px,92vw)}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.rc:hover{border-color:var(--acc)}}
+</style></head><body>
+<header><h1>Plaza<span>leta</span></h1><div class="dots" id="dots"></div><span id="who"></span><button class="b" data-a="cfg">Servicios</button><button class="b" id="out" data-a="logout" hidden>Salir</button></header>
+<nav id="nav"></nav><main id="main"></main>
+<details><summary>Registro de peticiones</summary><div class="lg" id="log"></div></details>
+<dialog id="dlg"><form data-a="saveCfg" class="f"><h3>Direcciones de los servicios</h3>
+<label>Usuarios<input name="u"></label><label>Plazoleta<input name="p"></label><label>Mensajería<input name="m"></label><label>Trazabilidad<input name="t"></label>
+<div class="row"><button class="b" type="button" onclick="dlg.close()">Cancelar</button><button class="b p">Guardar</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('pz_'+k));localStorage.setItem('pz_'+k,JSON.stringify(v))}catch{return null}};
+const cop=n=>Number(n).toLocaleString('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0});
+const secs=s=>s==null?'—':s<60?s+' s':Math.floor(s/60)+' min '+Math.round(s%60)+' s';
+const fd=f=>f?new Date(f).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'medium'}):'—';
+let U=LS('urls')||{u:'http://localhost:8081',p:'http://localhost:8082',m:'http://localhost:8083',t:'http://localhost:8084'};
+const S={tok:LS('tok'),me:null,tab:null,cart:[],cartR:null,rest:null,rp:0,mp:0,cat:'',tr:{},q:{estado:'PENDIENTE',pagina:0}};
+const NOM={u:'Usuarios',p:'Plazoleta',m:'Mensajería',t:'Trazabilidad'};
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4500)}
+function log(m,p,st){const d=document.createElement('div');d.textContent=`${new Date().toLocaleTimeString()}  ${m} ${p}  →  ${st}`;$('#log').prepend(d)}
+async function api(s,m,p,b){const h={'Content-Type':'application/json'};if(S.tok)h.Authorization='Bearer '+S.tok;let r,d;
+ try{r=await fetch(U[s]+p,{method:m,headers:h,body:b?JSON.stringify(b):undefined})}catch{log(m,U[s]+p,'sin conexión');throw Error(`No se pudo conectar con ${NOM[s]} (${U[s]}). Revisa que esté encendido y que tenga CORS habilitado.`)}
+ const tx=await r.text();try{d=tx?JSON.parse(tx):null}catch{d=tx}log(m,U[s]+p,r.status);
+ if(!r.ok)throw Error((d&&d.mensaje)||{401:'Sesión vencida o credenciales inválidas',403:'Tu rol no tiene permiso para esta acción',404:'No se encontró el recurso'}[r.status]||'Error '+r.status);return d}
+const pager=(r,a)=>`<div class="pg"><button class="b" data-a="${a}" data-p="${r.pagina-1}" ${r.pagina<1?'disabled':''}>Anterior</button><span>Página ${r.pagina+1} de ${Math.max(r.totalPaginas,1)}</span><button class="b" data-a="${a}" data-p="${r.pagina+1}" ${r.pagina+1>=r.totalPaginas?'disabled':''}>Siguiente</button></div>`;
+const F=(a,fs,btn)=>`<form data-a="${a}" class="f">${fs.map(([n,l,t='text',x=''])=>`<label>${l}<input name="${n}" type="${t}" ${x} required></label>`).join('')}<button class="b">${btn}</button></form>`;
+const USR=[['nombre','Nombre'],['apellido','Apellido'],['documento','Documento (solo números)','text','inputmode=numeric'],['celular','Celular (+573001234567)','tel','maxlength=13'],['fechaNacimiento','Fecha de nacimiento','date'],['correo','Correo','email'],['clave','Clave','password']];
+const EMP=USR.filter(x=>x[0]!='fechaNacimiento');
+const empty=t=>`<p class="mut">${t}</p>`;
+const tag=e=>`<span class="tag ${e}">${e.replace('_',' ')}</span>`;
+/* ---------- vistas por rol ---------- */
+const ridOf=()=>LS('rid_'+S.me.id);
+const ridBar=()=>`<form data-a="setRid" class="card row" style="margin-bottom:1rem"><label style="flex:1">ID de mi restaurante (te lo da el administrador al crearlo)<input name="rid" type="number" min="1" value="${ridOf()||''}" required></label><button class="b">Guardar</button></form>`;
+const needR=()=>{if(!ridOf())throw Error('Primero guarda el ID de tu restaurante')};
+const TABS={
+ADMINISTRADOR:[['adm','Propietarios y restaurantes',async()=>{const pr=LS('props')||[],rs=LS('rests')||[];
+ return `<div class="cols"><div class="card"><h2>Nuevo propietario</h2>${F('crearProp',USR,'Crear propietario')}</div>
+ <div class="card"><h2>Nuevo restaurante</h2>${F('crearRest',[['nombre','Nombre'],['nit','NIT (solo números)','text','inputmode=numeric'],['direccion','Dirección'],['telefono','Teléfono','tel','maxlength=13'],['urlLogo','URL del logo','url'],['idPropietario','ID del propietario','number','min=1']],'Crear restaurante')}</div></div>
+ <div class="cols" style="margin-top:1rem"><div class="card"><h3>Propietarios creados</h3>${pr.length?`<table><tr><th>ID</th><th>Nombre</th><th>Correo</th></tr>${pr.map(x=>`<tr><td>${x.id}</td><td>${esc(x.nombre+' '+x.apellido)}</td><td>${esc(x.correo)}</td></tr>`).join('')}</table>`:empty('Aún no creas ninguno desde este navegador.')}</div>
+ <div class="card"><h3>Restaurantes creados</h3>${rs.length?`<table><tr><th>ID</th><th>Nombre</th><th>Propietario</th></tr>${rs.map(x=>`<tr><td>${x.id}</td><td>${esc(x.nombre)}</td><td>${x.idPropietario}</td></tr>`).join('')}</table>`:empty('Aún no creas ninguno desde este navegador.')}</div></div>`}]],
+PROPIETARIO:[
+['platos','Platos',async()=>{const rid=ridOf(),cats=S.cats||(S.cats=await api('p','GET','/api/v1/categorias')),ps=rid?LS('platos_'+rid)||[]:[];
+ return ridBar()+`<div class="cols"><div class="card"><h2>Nuevo plato</h2><form data-a="crearPlato" class="f">${['nombre|Nombre|text','precio|Precio (COP, entero)|number','descripcion|Descripción|text','urlImagen|URL de la imagen|url'].map(x=>{const[n,l,t]=x.split('|');return`<label>${l}<input name="${n}" type="${t}" required ${n=='precio'?'min=1':''}></label>`}).join('')}
+ <label>Categoría<select name="idCategoria">${cats.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></label><button class="b">Crear plato</button></form></div>
+ <div class="card"><h2>Platos creados</h2><p class="mut">El servicio no lista el menú al propietario: aquí ves los platos que creas desde este navegador.</p><div class="stack">${ps.map(p=>`<div class="card pl"><div class="row sp"><b>${esc(p.nombre)} <span class="mut">#${p.id}</span></b><span class="tag ${p.activo?'LISTO':'CANCELADO'}">${p.activo?'Activo':'Inactivo'}</span></div><p>${esc(p.descripcion)}</p><b>${cop(p.precio)}</b>
+ <div class="row"><button class="b" data-a="editPlato" data-id="${p.id}">Editar</button><button class="b" data-a="togPlato" data-id="${p.id}" data-on="${!p.activo}">${p.activo?'Deshabilitar':'Habilitar'}</button></div></div>`).join('')||empty('Sin platos todavía.')}</div></div></div>`}],
+['emps','Empleados',async()=>ridBar()+`<div class="card" style="max-width:480px"><h2>Nuevo empleado</h2>${F('crearEmp',EMP,'Crear empleado')}</div>`],
+['efi','Eficiencia',async()=>{needR();const r=await api('t','GET',`/api/v1/trazabilidad/restaurantes/${ridOf()}/eficiencia`);
+ return ridBar()+`<div class="cols"><div class="card"><h2>Tiempo por pedido</h2>${r.pedidos.length?`<table><tr><th>Pedido</th><th>Empleado</th><th>Duración</th></tr>${r.pedidos.map(x=>`<tr><td>#${x.idPedido}</td><td>${x.idEmpleado??'—'}</td><td>${secs(x.tiempoSegundos)}</td></tr>`).join('')}</table>`:empty('Aún no hay pedidos entregados.')}</div>
+ <div class="card"><h2>Ranking de empleados</h2>${r.rankingEmpleados.length?`<table><tr><th>#</th><th>Empleado</th><th>Tiempo medio</th><th>Entregados</th></tr>${r.rankingEmpleados.map((x,i)=>`<tr><td>${i+1}</td><td>${x.idEmpleado}</td><td>${secs(x.tiempoMedioSegundos)}</td><td>${x.pedidosEntregados}</td></tr>`).join('')}</table>`:empty('Sin datos todavía.')}</div></div>`}]],
+EMPLEADO:[['ped','Pedidos',async()=>{const q=S.q,r=await api('p','GET',`/api/v1/pedidos?estado=${q.estado}&pagina=${q.pagina}&tamanio=6`);
+ return `<form data-a="filtro" class="row" style="margin-bottom:1rem"><label>Estado<select name="estado" onchange="this.form.requestSubmit()">${['PENDIENTE','EN_PREPARACION','LISTO','ENTREGADO','CANCELADO'].map(e=>`<option ${e==q.estado?'selected':''}>${e}</option>`).join('')}</select></label></form>
+ <div class="grid">${r.contenido.map(p=>`<div class="card stack"><div class="row sp"><b>Pedido #${p.id}</b>${tag(p.estado)}</div><div class="mut">Cliente ${p.idCliente} · ${fd(p.fecha)}${p.idChef?' · Chef '+p.idChef:''}</div>
+ <ul style="margin:0;padding-left:1.1rem">${p.platos.map(x=>`<li>Plato #${x.idPlato} × ${x.cantidad}</li>`).join('')}</ul>
+ ${p.estado=='PENDIENTE'?`<button class="b p" data-a="pasar" data-id="${p.id}" data-op="asignar">Asignarme el pedido</button>`:p.estado=='EN_PREPARACION'?`<button class="b p" data-a="pasar" data-id="${p.id}" data-op="listo">Marcar listo y enviar PIN</button>`:p.estado=='LISTO'?`<button class="b p" data-a="entregar" data-id="${p.id}">Entregar con PIN</button>`:''}</div>`).join('')||empty('No hay pedidos en este estado.')}</div>`+pager(r,'pagP')}]],
+CLIENTE:[
+['rest','Restaurantes',async()=>{if(S.rest)return menuV();const r=await api('p','GET',`/api/v1/restaurantes?pagina=${S.rp}&tamanio=8`);
+ return `<h2>Elige un restaurante</h2><div class="grid">${r.contenido.map(x=>`<button class="card rc" data-a="menu" data-id="${x.id}" data-n="${esc(x.nombre)}"><img src="${esc(x.urlLogo)}" alt="" onerror="this.style.visibility='hidden'">${esc(x.nombre)}</button>`).join('')||empty('Todavía no hay restaurantes.')}</div>`+pager(r,'pagR')}],
+['mis','Mis pedidos',async()=>{const ps=LS('ped_'+S.me.id)||[];
+ return `<div class="cols"><div class="stack"><h2>Mis pedidos</h2>${ps.map(p=>`<div class="card stack"><div class="row sp"><b>Pedido #${p.id} <span class="mut">· restaurante ${p.idRestaurante}</span></b>${tag(p.estado)}</div>
+ <div class="row"><button class="b" data-a="traz" data-id="${p.id}">Ver trazabilidad</button>${p.estado=='PENDIENTE'?`<button class="b d" data-a="cancelar" data-id="${p.id}">Cancelar</button>`:''}</div>
+ ${S.tr[p.id]?`<div class="tl">${S.tr[p.id].map(l=>`<div>${l.estadoAnterior?esc(l.estadoAnterior)+' → ':''}<b>${esc(l.estadoNuevo)}</b><br><span class="mut">${fd(l.fecha)}${l.segundosEnEstadoAnterior!=null?' · estuvo '+secs(l.segundosEnEstadoAnterior)+' en el estado anterior':''}</span></div>`).join('')}</div>`:''}</div>`).join('')||empty('Aún no has hecho pedidos desde este navegador.')}</div>
+ <div class="card"><h3>Consultar un pedido por ID</h3><form data-a="traz" class="row"><input name="id" type="number" min="1" placeholder="ID del pedido" style="flex:1" required><button class="b">Consultar</button></form></div></div>`}]]};
+function cartV(){const t=S.cart.reduce((a,x)=>a+x.pr*x.q,0);
+ return `<aside class="card stack"><h3>Mi pedido</h3>${S.cart.map(x=>`<div class="row sp"><span>${esc(x.n)}</span><span class="row"><button class="b" data-a="qty" data-id="${x.id}" data-d="-1">−</button>${x.q}<button class="b" data-a="qty" data-id="${x.id}" data-d="1">+</button></span></div>`).join('')||empty('Agrega platos del menú.')}
+ <div class="row sp"><b>Total</b><b>${cop(t)}</b></div><button class="b p" data-a="pedir" ${S.cart.length?'':'disabled'}>Realizar pedido</button></aside>`}
+async function menuV(){const cats=S.cats||(S.cats=await api('p','GET','/api/v1/categorias'));
+ const r=await api('p','GET',`/api/v1/restaurantes/${S.rest.id}/platos?pagina=${S.mp}&tamanio=6${S.cat?'&idCategoria='+S.cat:''}`);S.menu=r.contenido;
+ return `<div class="row sp" style="margin-bottom:1rem"><div class="row"><button class="b" data-a="volver">Restaurantes</button><h2 style="margin:0">${esc(S.rest.n)}</h2></div>
+ <form data-a="cat"><select name="c" onchange="this.form.requestSubmit()"><option value="">Todas las categorías</option>${cats.map(c=>`<option value="${c.id}" ${c.id==S.cat?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></form></div>
+ <div class="cols" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr)"><div><div class="grid">${r.contenido.map(p=>`<div class="card pl"><img src="${esc(p.urlImagen)}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(p.nombre)}</b><p>${esc(p.descripcion)}</p><div class="row sp"><b>${cop(p.precio)}</b><button class="b p" data-a="add" data-id="${p.id}">Agregar</button></div></div>`).join('')||empty('No hay platos con ese filtro.')}</div>${pager(r,'pagM')}</div>${cartV()}</div>`}
+/* ---------- acciones ---------- */
+const A={
+cfg(){for(const k in U)dlg.querySelector(`[name=${k}]`).value=U[k];dlg.showModal()},
+saveCfg(d){U={...d};LS('urls',U);dlg.close();ping()},
+async login(d){const r=await api('u','POST','/api/v1/auth/login',{correo:d.correo,clave:d.clave});S.tok=r.token;LS('tok',r.token);if(!boot())throw Error('Token inválido');app()},
+async reg(d,f){await api('u','POST','/api/v1/usuarios/cliente',d);toast('Cuenta creada. Ya puedes ingresar.');f.reset();loginV()},
+logout(){S.tok=null;S.me=null;S.cart=[];S.rest=null;LS('tok',null);app()},
+tab(d){S.tab=d.t;show()},
+async crearProp(d,f){const r=await api('u','POST','/api/v1/usuarios/propietario',d);LS('props',[r,...(LS('props')||[])]);toast(`Propietario creado con ID ${r.id}`);f.reset();show()},
+async crearRest(d,f){d.idPropietario=+d.idPropietario;const r=await api('p','POST','/api/v1/restaurantes',d);LS('rests',[r,...(LS('rests')||[])]);toast(`Restaurante creado con ID ${r.id}`);f.reset();show()},
+setRid(d){LS('rid_'+S.me.id,+d.rid);toast('Restaurante guardado');show()},
+async crearPlato(d,f){needR();const r=await api('p','POST','/api/v1/platos',{...d,precio:+d.precio,idCategoria:+d.idCategoria,idRestaurante:ridOf()});const k='platos_'+ridOf();LS(k,[r,...(LS(k)||[])]);toast('Plato creado');show()},
+async editPlato(d){const k='platos_'+ridOf(),ps=LS(k),p=ps.find(x=>x.id==d.id),pr=prompt('Nuevo precio',p.precio);if(pr===null)return;const ds=prompt('Nueva descripción',p.descripcion);if(ds===null)return;
+ const r=await api('p','PUT','/api/v1/platos/'+d.id,{precio:+pr,descripcion:ds});LS(k,ps.map(x=>x.id==d.id?r:x));toast('Plato actualizado');show()},
+async togPlato(d){const k='platos_'+ridOf(),r=await api('p','PATCH',`/api/v1/platos/${d.id}/estado`,{activo:d.on=='true'});LS(k,LS(k).map(x=>x.id==d.id?r:x));toast(r.activo?'Plato habilitado':'Plato deshabilitado');show()},
+async crearEmp(d,f){needR();const r=await api('p','POST',`/api/v1/restaurantes/${ridOf()}/empleados`,d);toast(`Empleado creado con ID ${r.idEmpleado}`);f.reset()},
+filtro(d){S.q={estado:d.estado,pagina:0};show()},pagP(d){S.q.pagina=+d.p;show()},
+async pasar(d){await api('p','PUT',`/api/v1/pedidos/${d.id}/${d.op}`);toast(d.op=='asignar'?'Pedido asignado: en preparación':'Pedido listo: se envió el PIN al cliente');show()},
+async entregar(d){const pin=prompt('PIN que recibió el cliente por SMS');if(!pin)return;await api('p','PUT',`/api/v1/pedidos/${d.id}/entregar`,{pin:pin.trim()});toast('Pedido entregado');show()},
+pagR(d){S.rp=+d.p;show()},pagM(d){S.mp=+d.p;show()},volver(){S.rest=null;show()},
+menu(d){if(S.cartR&&S.cartR!=d.id&&S.cart.length&&!confirm('Tu pedido actual es de otro restaurante. ¿Vaciarlo?'))return;if(S.cartR!=d.id)S.cart=[];S.cartR=d.id;S.rest={id:d.id,n:d.n};S.mp=0;S.cat='';show()},
+cat(d){S.cat=d.c;S.mp=0;show()},
+add(d){const p=S.menu.find(x=>x.id==d.id),i=S.cart.find(x=>x.id==p.id);i?i.q++:S.cart.push({id:p.id,n:p.nombre,pr:p.precio,q:1});show()},
+qty(d){const i=S.cart.find(x=>x.id==d.id);i.q+=+d.d;if(i.q<1)S.cart=S.cart.filter(x=>x!==i);show()},
+async pedir(){const r=await api('p','POST','/api/v1/pedidos',{idRestaurante:+S.cartR,platos:S.cart.map(x=>({idPlato:x.id,cantidad:x.q}))});const k='ped_'+S.me.id;
+ LS(k,[{id:r.id,idRestaurante:r.idRestaurante,estado:r.estado},...(LS(k)||[])]);S.cart=[];toast(`Pedido #${r.id} realizado`);S.tab='mis';nav()},
+async traz(d,f){const id=+d.id,l=await api('t','GET','/api/v1/trazabilidad/pedidos/'+id);S.tr[id]=l;const k='ped_'+S.me.id;let ps=LS(k)||[];const est=l[l.length-1].estadoNuevo;
+ ps.some(p=>p.id==id)?ps=ps.map(p=>p.id==id?{...p,estado:est}:p):ps.unshift({id,idRestaurante:l[0].idRestaurante,estado:est});LS(k,ps);if(f&&f.reset)f.reset();show()},
+async cancelar(d){await api('p','PUT',`/api/v1/pedidos/${d.id}/cancelar`);const k='ped_'+S.me.id;LS(k,LS(k).map(p=>p.id==d.id?{...p,estado:'CANCELADO'}:p));toast('Pedido cancelado');show()}};
+/* ---------- arranque ---------- */
+document.addEventListener('submit',e=>{const a=e.target.dataset.a;if(!a)return;e.preventDefault();run(()=>A[a](Object.fromEntries(new FormData(e.target)),e.target))});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)run(()=>A[b.dataset.a]({...b.dataset},b))});
+async function run(f){try{await f()}catch(x){toast(x.message,1)}}
+function boot(){try{const c=JSON.parse(atob(S.tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(c.exp*1000<Date.now())throw 0;S.me={id:+c.sub,correo:c.correo,rol:c.rol};return true}catch{S.tok=null;S.me=null;LS('tok',null);return false}}
+function loginV(m){$('#main').innerHTML=`<div class="login stack"><div class="row"><button class="b p" onclick="loginV()">Ingresar</button><button class="b" onclick="loginV(1)">Crear cuenta de cliente</button></div>
+ <div class="card">${m?`<h2>Crea tu cuenta</h2>${F('reg',USR,'Crear cuenta')}`:`<h2>Ingresar</h2>${F('login',[['correo','Correo','email'],['clave','Clave','password']],'Ingresar')}<p class="mut">Administrador inicial: admin@plazoleta.com / Admin123*</p>`}</div></div>`}
+function nav(){const T=TABS[S.me.rol];if(!T.some(t=>t[0]==S.tab))S.tab=T[0][0];$('#nav').innerHTML=T.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${t[0]==S.tab?'on':''}">${t[1]}</button>`).join('');show()}
+async function show(){const t=TABS[S.me.rol].find(t=>t[0]==S.tab);$('#nav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t==S.tab));$('#main').innerHTML=empty('Cargando…');
+ try{$('#main').innerHTML=await t[2]()}catch(e){$('#main').innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`}}
+function app(){const on=!!S.me;$('#out').hidden=!on;$('#who').textContent=on?`${S.me.correo} · ${S.me.rol}`:'';if(on)nav();else{$('#nav').innerHTML='';loginV()}}
+async function ping(){$('#dots').innerHTML='';for(const k in U){const d=document.createElement('span');d.innerHTML=`<i class="dot"></i>${NOM[k]}`;$('#dots').append(d);fetch(U[k]+'/v3/api-docs',{mode:'no-cors'}).then(()=>d.firstChild.className='dot on',()=>d.firstChild.className='dot off')}}
+boot();app();ping();
+</script></body></html>

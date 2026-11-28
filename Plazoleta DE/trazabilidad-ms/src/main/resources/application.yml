@@ -1,0 +1,18 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: trazabilidad-microservicio
+  data:
+    mongodb:
+      # La base "trazabilidad_db" y la colección "logs_pedidos" se crean solas al guardar el primer registro
+      uri: ${MONGO_URI:mongodb://localhost:27017/trazabilidad_db}
+
+# Misma clave que usan los demás microservicios (el token lo emite usuarios-ms)
+jwt:
+  secret: ${JWT_SECRET:plazoleta-clave-secreta-para-jwt-minimo-32-caracteres}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

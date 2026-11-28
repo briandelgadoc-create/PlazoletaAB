@@ -1,0 +1,1049 @@
+{
+  "info": {
+    "name": "Plazoleta - flujo completo (HU 1 a 18)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejecuta las peticiones EN ORDEN (Runner o una por una). Guarda automaticamente tokens e ids en variables."
+  },
+  "item": [
+    {
+      "name": "01 Login administrador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{urlUsuarios}}/api/v1/auth/login"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@plazoleta.com\",\n  \"clave\": \"Admin123*\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"tokenAdmin\", pm.response.json().token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 HU1 Crear propietario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlUsuarios}}/api/v1/usuarios/propietario"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ana\",\n  \"apellido\": \"Pérez\",\n  \"documento\": \"123456789\",\n  \"celular\": \"+573005698325\",\n  \"fechaNacimiento\": \"1990-05-20\",\n  \"correo\": \"ana@correo.com\",\n  \"clave\": \"Clave123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idPropietario\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login propietario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{urlUsuarios}}/api/v1/auth/login"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"ana@correo.com\",\n  \"clave\": \"Clave123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"tokenPropietario\", pm.response.json().token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 HU2 Crear restaurante",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/restaurantes"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Sabor Caribe\",\n  \"nit\": \"900123456\",\n  \"direccion\": \"Calle 10 # 5-20\",\n  \"telefono\": \"+573005698325\",\n  \"urlLogo\": \"https://ejemplo.com/logo.png\",\n  \"idPropietario\": {{idPropietario}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idRestaurante\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Listar categorías",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/categorias"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 HU3 Crear plato (Bandeja paisa)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/platos"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Bandeja paisa\",\n  \"precio\": 25000,\n  \"descripcion\": \"Plato típico con frijoles, arroz y carne\",\n  \"urlImagen\": \"https://ejemplo.com/bandeja.png\",\n  \"idCategoria\": 2,\n  \"idRestaurante\": {{idRestaurante}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idPlato\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 HU3 Crear plato (Jugo)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/platos"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Jugo de lulo\",\n  \"precio\": 6000,\n  \"descripcion\": \"Jugo natural\",\n  \"urlImagen\": \"https://ejemplo.com/jugo.png\",\n  \"idCategoria\": 4,\n  \"idRestaurante\": {{idRestaurante}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idPlato2\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 HU4 Modificar plato",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/platos/{{idPlato}}"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": 27000,\n  \"descripcion\": \"Bandeja paisa completa con chicharrón\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 HU7 Deshabilitar plato (Jugo)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/platos/{{idPlato2}}/estado"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"activo\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 HU7 Habilitar plato (Jugo)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/platos/{{idPlato2}}/estado"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"activo\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 HU6 Crear empleado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/restaurantes/{{idRestaurante}}/empleados"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Luis\",\n  \"apellido\": \"Gómez\",\n  \"documento\": \"555666777\",\n  \"celular\": \"3001112233\",\n  \"correo\": \"luis@correo.com\",\n  \"clave\": \"Clave123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idEmpleado\", pm.response.json().idEmpleado); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Login empleado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{urlUsuarios}}/api/v1/auth/login"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"luis@correo.com\",\n  \"clave\": \"Clave123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"tokenEmpleado\", pm.response.json().token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 HU8 Crear cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{urlUsuarios}}/api/v1/usuarios/cliente"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Marta\",\n  \"apellido\": \"Ruiz\",\n  \"documento\": \"987654321\",\n  \"celular\": \"3004445566\",\n  \"correo\": \"marta@correo.com\",\n  \"clave\": \"Clave123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idCliente\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Login cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{urlUsuarios}}/api/v1/auth/login"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"marta@correo.com\",\n  \"clave\": \"Clave123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"tokenCliente\", pm.response.json().token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 HU9 Listar restaurantes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/restaurantes?pagina=0&tamanio=10"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 HU10 Listar platos del restaurante",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/restaurantes/{{idRestaurante}}/platos?pagina=0&tamanio=10"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 HU10 Listar platos filtrando categoría Bebidas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/restaurantes/{{idRestaurante}}/platos?idCategoria=4"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 HU11 Realizar pedido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idRestaurante\": {{idRestaurante}},\n  \"platos\": [\n    {\n      \"idPlato\": {{idPlato}},\n      \"cantidad\": 2\n    },\n    {\n      \"idPlato\": {{idPlato2}},\n      \"cantidad\": 1\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idPedido\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 HU11 Segundo pedido (debe fallar)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos"
+        },
+        "description": "El cliente ya tiene un pedido en curso",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idRestaurante\": {{idRestaurante}},\n  \"platos\": [\n    {\n      \"idPlato\": {{idPlato}},\n      \"cantidad\": 1\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 HU12 Listar pedidos PENDIENTE (empleado)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenEmpleado}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos?estado=PENDIENTE&pagina=0&tamanio=10"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 HU13 Asignarse el pedido",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenEmpleado}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos/{{idPedido}}/asignar"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 HU14 Marcar LISTO y enviar PIN por SMS",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenEmpleado}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos/{{idPedido}}/listo"
+        },
+        "description": "Mira la consola del microservicio de Mensajeria: ahi aparece el SMS con el PIN"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Error: marcar LISTO otra vez",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenEmpleado}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos/{{idPedido}}/listo"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Error: cliente intenta ver pedidos de empleado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos?estado=PENDIENTE"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Error: sin token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/restaurantes"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 HU15 Error: entregar con PIN incorrecto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenEmpleado}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos/{{idPedido}}/entregar"
+        },
+        "description": "El PIN no coincide: debe responder 400",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pin\": \"999999\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 HU15 Entregar pedido con el PIN correcto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenEmpleado}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos/{{idPedido}}/entregar"
+        },
+        "description": "ANTES de ejecutar: copia el PIN que aparece en la consola de mensajeria-ms (paso 22) y pégalo en la variable de colección 'pin'",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pin\": \"{{pin}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 HU11 Nuevo pedido (el anterior ya fue entregado)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idRestaurante\": {{idRestaurante}},\n  \"platos\": [\n    {\n      \"idPlato\": {{idPlato}},\n      \"cantidad\": 1\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code < 300) { pm.collectionVariables.set(\"idPedido2\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 HU16 Cancelar pedido PENDIENTE",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos/{{idPedido2}}/cancelar"
+        },
+        "description": "Responde 200 con estado CANCELADO"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 HU16 Error: cancelar un pedido que ya no está PENDIENTE",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlPlazoleta}}/api/v1/pedidos/{{idPedido2}}/cancelar"
+        },
+        "description": "Mensaje: Lo sentimos, tu pedido ya está en preparación y no puede cancelarse"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 HU17 Cliente consulta la trazabilidad de su pedido",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenCliente}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlTrazabilidad}}/api/v1/trazabilidad/pedidos/{{idPedido}}"
+        },
+        "description": "Debe listar PENDIENTE, EN_PREPARACION, LISTO y ENTREGADO con los segundos en cada estado"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 HU18 Propietario consulta la eficiencia",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlTrazabilidad}}/api/v1/trazabilidad/restaurantes/{{idRestaurante}}/eficiencia"
+        },
+        "description": "Tiempo de cada pedido entregado y ranking por empleado"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 HU17 Error: el propietario no puede ver trazabilidad de pedidos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenPropietario}}"
+          }
+        ],
+        "url": {
+          "raw": "{{urlTrazabilidad}}/api/v1/trazabilidad/pedidos/{{idPedido}}"
+        },
+        "description": "Solo el rol CLIENTE accede a este endpoint"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Código 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "urlUsuarios",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "urlPlazoleta",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "urlTrazabilidad",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "pin",
+      "value": "000000"
+    }
+  ]
+}
